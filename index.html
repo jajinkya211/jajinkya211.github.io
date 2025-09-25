@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajinkya Jadhav | Mechanical Engineering & Machine Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* This fixes the centering issue with the sticky header */
+        section {
+            scroll-margin-top: 80px;
+        }
+
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .loader {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .company-logo {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            transition: all 0.3s ease-in-out;
+        }
+        .company-logo:hover {
+            filter: grayscale(0%);
+            opacity: 1;
+        }
+        
+        /* Styles for Flipping Cards */
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            perspective: 1000px;
+        }
+        .publication-flip-card {
+            height: 200px;
+        }
+        .project-flip-card {
+            height: 250px;
+        }
+        .experience-flip-card {
+            aspect-ratio: 3/2;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+            border-radius: 0.5rem;
+        }
+        .flip-card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden;
+            border-radius: 0.5rem;
+        }
+        .flip-card-front {
+            background-color: #fff;
+            color: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        .flip-card-back {
+            background-color: #1e40af;
+            color: white;
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        /* Specific styles for experience card images */
+        .experience-flip-card .flip-card-front img {
+             max-width: 50%;
+             max-height: 50%;
+             object-fit: contain;
+        }
+         .experience-flip-card .flip-card-back {
+            padding: 0;
+            background-color: #000;
+        }
+        .experience-flip-card .flip-card-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Chatbot styles */
+        #chatbot-bubble {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+        }
+        #chatbot-window {
+            position: fixed;
+            bottom: 6rem;
+            right: 2rem;
+            width: 90%;
+            max-width: 400px;
+            height: 70vh;
+            max-height: 500px;
+            z-index: 100;
+            transition: all 0.3s ease-in-out;
+            transform-origin: bottom right;
+        }
+         #chatbot-window.hidden {
+            transform: scale(0);
+            opacity: 0;
+        }
+        #chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        #chat-messages::-webkit-scrollbar-thumb {
+            background-color: #9ca3af;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 border-b border-slate-200">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-slate-900 tracking-tight font-display">Ajinkya Jadhav</a>
+            <div class="hidden md:flex space-x-8 items-center">
+                <a href="#projects" class="text-slate-600 hover:text-blue-600 transition-colors duration-300">Projects</a>
+                <a href="#about" class="text-slate-600 hover:text-blue-600 transition-colors duration-300">About</a>
+                <a href="#experience" class="text-slate-600 hover:text-blue-600 transition-colors duration-300">Experience</a>
+                <a href="#publications" class="text-slate-600 hover:text-blue-600 transition-colors duration-300">Publications</a>
+                <a href="#courses" class="text-slate-600 hover:text-blue-600 transition-colors duration-300">Courses</a>
+                <a href="#contact" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors duration-300 font-medium">Contact</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 space-y-2">
+            <a href="#projects" class="block text-slate-600 hover:text-blue-600">Projects</a>
+            <a href="#about" class="block text-slate-600 hover:text-blue-600">About</a>
+            <a href="#experience" class="block text-slate-600 hover:text-blue-600">Experience</a>
+            <a href="#publications" class="block text-slate-600 hover:text-blue-600">Publications</a>
+            <a href="#courses" class="block text-slate-600 hover:text-blue-600">Courses</a>
+            <a href="#contact" class="block bg-blue-600 text-white text-center mt-2 px-4 py-2 rounded-md hover:bg-blue-700">Contact</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <!-- Hero Section -->
+        <section id="hero" class="text-center py-20 fade-in-section">
+            <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 mb-4 tracking-tighter">Mechanical Engineering</h1>
+            <h2 class="text-5xl md:text-7xl font-extrabold text-blue-600 mb-6 tracking-tighter">& Machine Learning</h2>
+            <p class="max-w-3xl mx-auto text-lg text-slate-600 leading-relaxed">
+                Building robust mechanical systems and intelligent data pipelines. Experienced in bridging the gap between hardware design and data-driven insights to solve complex challenges.
+            </p>
+        </section>
+
+        <!-- Companies Section -->
+        <section id="companies" class="py-16 fade-in-section">
+            <div class="container mx-auto">
+                <h3 class="text-center text-sm font-bold uppercase text-slate-500 tracking-widest mb-8">Companies I've worked with</h3>
+                <div class="flex flex-wrap justify-center items-center gap-x-16 sm:gap-x-20 gap-y-12">
+                    <img src="/Users/ajinkya/website/Nidec Conversion.jpg" alt="NIDEC Logo" class="company-logo h-20 object-contain">
+                    <img src="/Users/ajinkya/website/Sterling Wilson.jpg" alt="Sterling Wilson Logo" class="company-logo h-20 object-contain">
+                    <img src="/Users/ajinkya/website/tata logo.jpg" alt="TATA Logo" class="company-logo h-20 object-contain">
+                    <img src="/Users/ajinkya/website/arai-pune.jpg" alt="ARAI Logo" class="company-logo h-20 object-contain">
+                    <img src="/Users/ajinkya/website/rolls-royce.jpg" alt="Rolls Rolls-RoyceLogo" class="company-logo h-20 object-contain">
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="py-16 fade-in-section">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-slate-900">Projects Showcase</h2>
+                <p class="text-slate-600 mt-2">A selection of my work across interdisciplinary, software, and mechanical domains.</p>
+            </div>
+
+            <!-- Mechanical Engineering Projects -->
+            <h3 class="text-2xl font-bold text-slate-800 mb-6">Mechanical Engineering</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('two-stage.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Design & Development of two stage gearbox</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Designed and developed a 2-stage gearbox for a sugar industry from concept to delivery, performing all calculations, SolidWorks modeling, and GD&T implementation. Oversaw manufacturing coordination and delivered a fully functional unit, now successful in operation. The project ensured reliable power transmission with precise mechanical alignment and robust design.</p><a href="https://ucsdcloud-my.sharepoint.com/:i:/g/personal/asjadhav_ucsd_edu/EewkvBIoPTlPpfAtv6_ZXpoBFCeA2O-eiuT8gUQqlLErvA?e=sNmsci" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View gearbox image&rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('robocon-trf.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Mechanical Head - The Robotics Forum</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Led the robotics team as Mechanical Lead for two consecutive years in the prestigious DD Robocon competition, designing and delivering two fully functional robots from concept to competition. Oversaw end-to-end mechanical development, including chassis design, mechanism innovation, manufacturing coordination, and rigorous testing.</p><a href="https://ucsdcloud-my.sharepoint.com/:f:/g/personal/asjadhav_ucsd_edu/EvFMD3srFhxBt7efXV_9lAUBmOdHl1jJ-2i8vy7MeCXqow?e=fjzUSh" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View files &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('shaft-key-coupling.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Design of Shafts, Keys & Couplings for Indian Railways</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Designed and manufactured a precision shaft with integrated key and coupling system, ensuring reliable torque transmission and alignment. Applied GD&T and tolerance stack-up analysis to achieve proper fit.</p><a href="https://ucsdcloud-my.sharepoint.com/:f:/g/personal/asjadhav_ucsd_edu/EjIhJyhk1aBEggLCJ_PtW_wBm5P2WSQfr1wXp-saBsWytQ?e=5GvTYp" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View files &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('pmedm-main.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Experimental Analysis of Powder Mixed EDM of Super Alloys (Titanium, Hastelloy & Inconel) - ISRO Funded Project</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Designed and executed an experimental study on Powder Mixed EDM (PMEDM) of three super alloys (Inconel 718, Hastelloy, and Titanium), funded by ISRO. Focused on optimizing process parameters to enhance material removal rate, surface integrity, and surface quality for aerospace applications.</p><a href="https://ucsdcloud-my.sharepoint.com/:f:/g/personal/asjadhav_ucsd_edu/EsMHyz3D_thNswzfY4K3AqYBcunIf2Jhp2WWP8L558IoUw?e=TnbGjK" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View files &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('ratna-flywheel.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Design and Manufacturing of Flywheel Assemblies for heavy vehicles (Defence Project)</h3></div><div class="flip-card-back"><p class="text-sm mb-4">End-to-end design and fabrication of high-inertia flywheel assemblies for defence applications, focusing on rotational stability, material integrity, and precision balancing. Conducted stress and thermal analysis to ensure reliability under extreme operational conditions, while optimizing for weight and performance. Oversaw manufacturing, machining, and assembly processes.</p><a href="https://ucsdcloud-my.sharepoint.com/:f:/g/personal/asjadhav_ucsd_edu/Eptr4drE1pFMlK7u80do_mABS8xSkb5kE4wbuS5GN-9eag?e=SycrbG" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View files &rarr;</a></div></div></div>
+            </div>
+
+            <!-- Computer Science Projects -->
+            <h3 class="text-2xl font-bold text-slate-800 mb-6">Computer Science</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('tusimple.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">TuSimple lane detection</h3></div><div class="flip-card-back"><p class="text-sm mb-4">End-to-end TuSimple lane detection pipeline using RESA, CLRNet-style models, and LSTR transformer. Includes data cleaning, training, decoder tuning, TuSimple metric evaluation, visual reporting, and JSON export. Designed for Kaggle T4x2 with a production-ready notebook.</p><a href="https://github.com/jajinkya211/TuSimple-Lane-Detection-AJ" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View on GitHub &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('sound.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Environmental Sound Classification</h3></div><div class="flip-card-back"><p class="text-sm mb-4">ESC-50 audio pipeline with PCEN features, spectrogram CNN, wav2vec-style backbone, attentive pooling, partial unfreezing, 5-fold CV, TTA, ensembling, and diagnostics.</p><a href="https://github.com/jajinkya211/Environmental-Sound-Classification-on-ESC-50-Kaggle-" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View on GitHub &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('lumpy-skin.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Risk Assessment of Lumpy Skin Disease</h3></div><div class="flip-card-back"><p class="text-sm mb-4">LSD prediction system using meteorological and geospatial data to shift from reactive to proactive disease prevention. Progresses from ML models to deep learning, culminating in an ensemble-based predictor with a veterinary decision support dashboard</p><a href="https://github.com/jajinkya211/Lumpy-Skin-Disease" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View on GitHub &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('traffic.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Traffic Flow Prediction System</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Machine learning solution that accurately forecasts vehicle counts at urban junctions using XGBoost and advanced feature engineering. Achieves 90%+ prediction accuracy with 10.29% average error rate. Production-ready for smart city traffic management with comprehensive analytics and visualizations.</p><a href="https://github.com/jajinkya211/Traffic-Flow-Prediction-System" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View on GitHub &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('energy-consumption.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Energy Consumption Prediction using Machine Learning</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Energy consumption prediction system using historical data, time-based features (lags, rolling stats), and ML models including tree-based algorithms and LSTM networks. Evaluated with regression metrics; final solution delivers accurate forecasts to support grid management and consumer optimization.</p><a href="https://github.com/jajinkya211/Energy-Consumption-Prediction-using-Machine-Learning" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View on GitHub &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('lane-detection.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Lane Detection and Departure Warning System</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Real-time lane detection and departure warning system using a lightweight CNN trained on synthetic road images. Processes video at 50+ FPS, fits lane curves, and tracks vehicle position with hysteresis-based alerts. Fully self-contained and production-ready for ADAS on modest hardware.</p><a href="https://github.com/jajinkya211/End-to-End-Lane-Detection-and-Departure-Warning-System-" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View on GitHub &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('sentiment-analysis.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Classic Sentiment Analysis on IMDb Movie Reviews</h3></div><div class="flip-card-back"><p class="text-sm mb-4">IMDb sentiment analysis pipeline using TensorFlow Datasets, EDA (word counts, word clouds), and lemmatized text preprocessing. Trained Naive Bayes, Logistic Regression, and SVM on BoW and TF-IDF; Logistic Regression with TF-IDF achieved 89.1% accuracy. Incorporated GloVe embeddings to showcase advanced techniques. Delivered reproducible, well-documented code with error analysis and industry-grade practices.</p><a href="https://github.com/jajinkya211/Classic-Sentiment-Analysis-on-IMDb-Movie-Reviews" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View on GitHub &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('wine-quality-prediction.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Predicting Wine Quality with Several Classification Techniques</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Wine quality prediction using ML on combined red/white datasets. EDA, binary target (>6 = good), key features: alcohol & acidity. Trained Logistic Regression, Random Forest, SVM, XGBoost; Random Forest achieved 0.86 AUC. Offers insights to optimize wine production.</p><a href="https://github.com/jajinkya211/Predicting-Wine-Quality-with-Several-Classification-Techniques" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View on GitHub &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('cycle-gan-img-translation.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">CycleGAN model for unpaired image-to-image translation</h3></div><div class="flip-card-back"><p class="text-sm mb-4">CycleGAN for unpaired image translation, implemented in a production-ready Jupyter Notebook. Includes generator/discriminator networks, training pipeline, visualization tools, and configurable hyperparameters. Demonstrates cycle-consistency with sample experiments and results.</p><a href="https://github.com/jajinkya211/Cycle-GAN-Monet2Photo" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View on GitHub &rarr;</a></div></div></div>
+            </div>
+
+            <!-- Interdisciplinary Projects -->
+            <h3 class="text-2xl font-bold text-slate-800 mb-6">Interdisciplinary</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('haptic-bike.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Design of Haptic Bicycle Simulator for Immersive Indoor Cycling Experience</h3></div><div class="flip-card-back"><p class="text-sm mb-4">This project explores the development of a haptic feedback device that enhances indoor cycling by simulating real-world road surfaces,smooth asphalt, rough gravel, and block pavement, through a stationary bike. The experience is paired with a virtual environment that visually matches the simulated terrain. A compelling fusion of physical sensation and digital immersion experiences.</p><a href="https://ucsdcloud-my.sharepoint.com/:f:/g/personal/asjadhav_ucsd_edu/EgDzPn6VJBFJj0-r7aEJoMkBvaz7gYGGYLcNyCqpV8nx1w?e=rgWbIn" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View More &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('wifi-robot.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Real-Time Control of a Robotic Arm via WebSocket & Wi-Fi</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Developed a low-latency, web-based control system for a robotic arm using WebSocket and Wi-Fi communication, enabling real-time, secure, and wireless operation. Designed a responsive graphical user interface that allows intuitive, precise manipulation of the robot’s movements while incorporating safety protocols to prevent operational hazards.</p><a href="https://ucsdcloud-my.sharepoint.com/:b:/g/personal/asjadhav_ucsd_edu/EV6gTLWy9wdLpTNl0kRgS-MBoMkhVmYzXso0wNoSH1ELSA?e=B37amS" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View files &rarr;</a></div></div></div>
+                <div class="flip-card project-flip-card"><div class="flip-card-inner"><div class="flip-card-front bg-cover bg-center" style="background-image: url('robotic-capstone.png')"><div class="bg-black/60 absolute inset-0 rounded-lg"></div><h3 class="relative text-xl font-bold text-white px-4">Robotics Capstone - Manipulation Control Stack</h3></div><div class="flip-card-back"><p class="text-sm mb-4">Developed a mobile robot system capable of precise object manipulation by synchronizing a 4-wheel omnidirectional base with a robotic arm for accurate end-effector positioning. Modeled the mobile base using a custom mobileRobot class in MATLAB, which converts wheel speeds into chassis twist and computes real-time pose updates via matrix exponential kinematics.</p><a href="https://ucsdcloud-my.sharepoint.com/:f:/g/personal/asjadhav_ucsd_edu/EgNuiaMsv8xCpG_6GyDFOc8BWUI6Z4Ft_54dEXqT-BqCfQ?e=GMqFjG" target="_blank" rel="noopener noreferrer" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">View files &rarr;</a></div></div></div>
+            </div>
+
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-16 fade-in-section">
+            <div class="grid md:grid-cols-3 gap-12 items-center">
+                <div class="md:col-span-1">
+                    <img src="ajinkya-new.jpeg" alt="Ajinkya Jadhav" class="w-72 h-72 rounded-full shadow-lg mx-auto object-cover">
+                </div>
+                <div class="md:col-span-2">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4">About Me</h2>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        Mechanical Engineer with a strong background in Designing, Manufacturing (Lean/DFMEA), Machine Learning and Data Analytics. 
+                        <br />
+                        <br /> With 2+ years of hands-on experience designing cooling systems, plastic & sheet metal parts, and electromechanical assemblies for energy and automotive applications. 
+                        <br />
+                        <br />Proficient in CAD (SolidWorks, Creo, NX, CATIA) and FEA analysis (ANSYS/NASTRAN). 
+                        <br />
+                        <br />Strengths in liquid-cooling EV charger design, GD&T/tolerance stack-ups, and DFM/DFA for sheet metal and injection molding in medium-to-high-volume production. 
+                        <br />
+                        <br />Experience in handling the lifecycle from requirements, CAD/FEA, 2D drawings, manufacturing release, collaborating with suppliers, government comliance testing and cross-functional teams. 
+                        <br />
+                        <br />Passionate about leveraging data driven insights and rigorous engineering principles to solve challenging problems from concept to production.
+                    </p>
+                    
+                    <h3 class="text-xl font-bold text-slate-900 mb-3 mt-8">Core Skills</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-2 gap-x-8 gap-y-4 text-slate-600">
+                        <div><h4 class="font-semibold text-slate-800">Programming & Data</h4><ul class="list-disc list-inside mt-1 space-y-1"><li>Python</li><li>MATLAB, R</li><li>Classification & Regression (XGBoost, scikit-learn)</li></ul></div>
+                        <div><h4 class="font-semibold text-slate-800">Engineering & Simulation</h4><ul class="list-disc list-inside mt-1 space-y-1"><li>SolidWorks, CREO, CATIA, Inventor</li><li>ANSYS (FEA)</li><li>GD&T, DFM/DFA</li></ul></div>
+                        <div><h4 class="font-semibold text-slate-800">Machine Learning</h4><ul class="list-disc list-inside mt-1 space-y-1"><li>Time-Series Analysis</li><li>Model Validation & Calibration</li><li>Feature Engineering</li></ul></div>
+                        <div><h4 class="font-semibold text-slate-800">Hardware & Manufacturing</h4><ul class="list-disc list-inside mt-1 space-y-1"><li>EV Chargers, Cooling Systems & Bio-Electronics</li><li>High-Volume Manufacturing</li><li>SPC & Process Capability (Cp/Cpk)</li></ul></div>
+                    </div>
+
+                    <div class="mt-8 flex flex-wrap gap-4">
+                        <a href="https://ucsdcloud-my.sharepoint.com/:b:/g/personal/asjadhav_ucsd_edu/Ect8CJV3vRNJqs0QBH-jO5kBXNBXG3gZoNOTaThovGmtoQ?e=gkdcb2" class="bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 transition-colors duration-300 font-medium inline-flex items-center">Download Resume (PDF) <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" /></svg></a>
+                        <a href="https://github.com/jajinkya211" target="_blank" class="bg-slate-800 text-white px-6 py-3 rounded-md hover:bg-slate-900 transition-colors duration-300 font-medium inline-flex items-center">GitHub <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 0C4.477 0 0 4.477 0 10c0 4.418 2.865 8.166 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.942.359.308.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.578.688.482A10.001 10.001 0 0020 10c0-5.523-4.477-10-10-10z" clip-rule="evenodd" /></svg></a>
+                        <a href="https://linkedin.com/in/jajinkya211" target="_blank" class="bg-sky-700 text-white px-6 py-3 rounded-md hover:bg-sky-800 transition-colors duration-300 font-medium inline-flex items-center">LinkedIn</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Work Experience Section -->
+        <section id="experience" class="py-16 bg-white -mx-6 px-6 rounded-lg fade-in-section">
+             <div class="container mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-slate-900">Work Experience</h2>
+                    <p class="text-slate-600 mt-2">Professional roles and responsibilities.</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-12 items-center mb-20">
+                    <div class="order-2 md:order-1">
+                        <h3 class="text-2xl font-bold text-slate-900 mb-2">Nidec Conversion</h3>
+                        <p class="font-medium text-slate-600 mb-4">Manufacturing/Mechanical Engineering Intern | Cleveland, USA</p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li>Water-cooled EV charger and Battery Energy Storage System (BESS) enclosure design and FEA analysis.</li>
+                            <li>Applied tolerance analysis for key interfaces and reviewed drawings.</li>
+                            <li>Collaborated across cross-functional teams to meet reliability standards.</li>
+                        </ul>
+                    </div>
+                     <div class="order-1 md:order-2">
+                        <div class="flip-card experience-flip-card max-w-md mx-auto">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <img src="/Users/ajinkya/website/Nidec Conversion.jpg" alt="NIDEC Logo">
+                                </div>
+                                <div class="flip-card-back">
+                                    <img src="nidec-charger-img.png" alt="Nidec project image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-12 items-center mb-20">
+                     <div>
+                         <div class="flip-card experience-flip-card max-w-md mx-auto">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <img src="/Users/ajinkya/website/Sterling Wilson.jpg" alt="Sterling & Wilson Logo">
+                                </div>
+                                <div class="flip-card-back">
+                                    <img src="sterling-charger.png" alt="Sterling project image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-2">Sterling Generators Pvt. Ltd.</h3>
+                        <p class="font-medium text-slate-600 mb-4">Executive - Technical | Silvassa, India</p>
+                         <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li>Development of 30 & 60 kW EV-charger from concept to release.</li>
+                            <li>Minimized rework through DFMEA reviews and problem-solving techniques (Lean Six Sigma, Fishbone diagrams, etc.).</li>
+                            <li>Conducted pilot-build tests, government compliance tests and reviews and RCA on quality deviations.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                 <div class="grid md:grid-cols-2 gap-12 items-center mb-20">
+                    <div class="order-2 md:order-1">
+                        <h3 class="text-2xl font-bold text-slate-900 mb-2">TATA Autocomp Systems</h3>
+                        <p class="font-medium text-slate-600 mb-4">Graduate Engineer – Product/Manufacturing | Pune, India</p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-600">
+                           <li>Designed cooling assemblies (radiators & charge air coolers) and released detailed CAD packages (for Tesla, Stellantis, John Deere, Mahindra).</li>
+                           <li>Led cross-functional reviews to improve inspection and quality outcomes.</li>
+                           <li>Conducted DFM/DFA reviews to align specs with tooling and production capabilities.</li>
+                        </ul>
+                    </div>
+                     <div class="order-1 md:order-2">
+                        <div class="flip-card experience-flip-card max-w-md mx-auto">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                     <img src="tata logo.jpg" alt="TATA Logo">
+                                </div>
+                                <div class="flip-card-back">
+                                    <img src="tata-img-radiator.png" alt="TATA project image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="grid md:grid-cols-2 gap-12 items-center mb-20">
+                     <div>
+                         <div class="flip-card experience-flip-card max-w-md mx-auto">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <img src="/Users/ajinkya/website/arai-pune.jpg" alt="ARAI Logo">
+                                </div>
+                                <div class="flip-card-back">
+                                    <img src="arai-testing-img.png" alt="ARAI project image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-2">Automotive Research Association of India (ARAI)</h3>
+                        <p class="font-medium text-slate-600 mb-4">R&D Intern | Pune, India</p>
+                         <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li>Conducted emissions validation testing on alternative fuel engines; collected degradation data and supported component
+                                reliability analysis (Diesel-Ethanol/Diesel-Methanol).</li>
+                            <li>Assisted in predictive modeling (ANN, KNN) to forecast system failures based on operating conditions and component wear
+                                rates.</li>
+                            <li>Supported mechanical and electrical subsystem testing under dynamic loading conditions to qualify hardware for hybrid and
+                                hydrogen powertrain systems.</li>
+                        </ul>
+                    </div>
+                </div>
+                 <div class="grid md:grid-cols-2 gap-12 items-center mb-20">
+                    <div class="order-2 md:order-1">
+                        <h3 class="text-2xl font-bold text-slate-900 mb-2">Rolls Royce Power Systems</h3>
+                        <p class="font-medium text-slate-600 mb-4">Mechanical Intern | Pune, India</p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-600">
+                           <li>Supported design for marine engine cooling system components using SolidWorks.</li>
+                           <li>Developed Python tools for predicting bearing lifecycles.</li>
+                           <li>Participated in reliability assessments for cooling system durability.</li>
+                        </ul>
+                    </div>
+                     <div class="order-1 md:order-2">
+                        <div class="flip-card experience-flip-card max-w-md mx-auto">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                     <img src="/Users/ajinkya/website/rolls-royce.jpg" alt="Rolls Royce Logo">
+                                </div>
+                                <div class="flip-card-back">
+                                    <img src="rr-engine-img.png" alt="Rolls Royce project image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="grid md:grid-cols-2 gap-12 items-center">
+                     <div>
+                         <div class="flip-card experience-flip-card max-w-md mx-auto">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <img src="3dteam.jpeg" alt="Placeholder Logo 6">
+                                </div>
+                                <div class="flip-card-back">
+                                    <img src="3d-print1.jpeg" alt="Placeholder project image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-2">3Deality</h3>
+                        <p class="font-medium text-slate-600 mb-4">Founder | Pune, India</p>
+                         <ul class="list-disc list-inside space-y-2 text-slate-600">
+                            <li>Operated a student-focused 3D printing service, delivering 50+ custom designed parts for college projects and prototypes.</li>
+                            <li>Collaborated directly with clients to refine designs for printability, cost, and function, reducing material use by up to 30% through topology optimization and design suggestions.</li>
+                            <li>Mastered end-to-end rapid prototyping: from concept sketches and CAD modeling (SolidWorks/Fusion 360) to print setup, post-processing, and final delivery.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Publications Section -->
+        <section id="publications" class="py-16 fade-in-section">
+            <div class="container mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-slate-900">Publications & Research</h2>
+                    <p class="text-slate-600 mt-2">Hover over a card to see details.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Publication Card 1 -->
+                    <div class="flip-card publication-flip-card"><div class="flip-card-inner" style="box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);"><div class="flip-card-front"><h2 class="text-xl font-bold">Experimental Investigation of Effect of Various Diesel-Ethanol Blends on In-Use Multi-Cylinder Engine Performance and Emission</h3></div><div class="flip-card-back"><h4 class="text-lg font-bold mb-2">Abstract</h4><p class="text-sm">In India, B7 (a biodiesel mix of 7% by volume in diesel) has been approved for use in diesel engines. Due to the depletion of fossil fuel supplies and tight pollution requirements, alternative ...</p><a href="https://www.researchgate.net/publication/377437061_Experimental_Investigation_of_Effect_of_Various_Diesel-Ethanol_Blends_on_In-Use_Multi-Cylinder_Engine_Performance_and_Emission" class="mt-4 bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">Read &rarr;</a></div></div></div>
+                    <!-- Publication Card 2 -->
+                    <div class="flip-card publication-flip-card"><div class="flip-card-inner" style="box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);"><div class="flip-card-front"><h2 class="text-xl font-bold">Impact of Hydrogen-Enriched CNG on Combustion Phasing, Fuel Efficiency, and Emissions in a Multi-Cylinder Spark-Ignition Engine under Varying Loads</h3></div><div class="flip-card-back"><h4 class="text-lg font-bold mb-2">Abstract</h4><p class="text-sm">The present study considered the combustion, performance and emission characteristics of a spark-ignition engine running different blends of Hydrogen-Enriched Compressed Natural Gas ...</p><a href="https://www.researchgate.net/publication/393514447_Impact_of_Hydrogen-Enriched_CNG_on_Combustion_Phasing_Fuel_Efficiency_and_Emissions_in_a_Multi-Cylinder_Spark-Ignition_Engine_under_Varying_Loads" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">Read &rarr;</a></div></div></div>
+                    <!-- Publication Card 3 -->
+                    <div class="flip-card publication-flip-card"><div class="flip-card-inner" style="box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);"><div class="flip-card-front"><h2 class="text-xl font-bold">Performance and In-cylinder Combustion Analysis of Gasoline Ethanol Fueled Spark-Ignition Engine</h3></div><div class="flip-card-back"><h4 class="text-lg font-bold mb-2">Abstract</h4><p class="text-sm">Ethanol is widely recognized as a sustainable and eco-friendly alternative for spark-ignition (SI) engines, primarily due to its renewable nature and favorable combustion characteristics ...</p><a href="https://www.researchgate.net/publication/390458381_Performance_and_In-cylinder_Combustion_Analysis_of_Gasoline_Ethanol_Fueled_Spark-Ignition_Engine" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">Read &rarr;</a></div></div></div>
+                    <!-- Publication Card 4 -->
+                    <div class="flip-card publication-flip-card"><div class="flip-card-inner" style="box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);"><div class="flip-card-front"><h2 class="text-xl font-bold">Diesel Ethanol Blends in Genset Engine: Ensuring Diesel-Like Performance at Reduced Emissions Using Optimal Cetane Enhancer-Based Additive Composition</h3></div><div class="flip-card-back"><h4 class="text-lg font-bold mb-2">Abstract</h4><p class="text-sm">A reliable power supply forms the basis of the robust economic growth of a country. The unreliable power supply is one of the key factors driving the demand for generator sets (gensets) ...</p><a href="https://www.researchgate.net/publication/389328131_Diesel_Ethanol_Blends_in_Genset_Engine_Ensuring_Diesel-Like_Performance_at_Reduced_Emissions_Using_Optimal_Cetane_Enhancer-Based_Additive_Composition" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">Read &rarr;</a></div></div></div>
+                    <!-- Publication Card 5 -->
+                    <div class="flip-card publication-flip-card"><div class="flip-card-inner" style="box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);"><div class="flip-card-front"><h2 class="text-xl font-bold">Hydrogen as a Carbon Neutral ICE Fuel for Future India</h3></div><div class="flip-card-back"><h4 class="text-lg font-bold mb-2">Abstract</h4><p class="text-sm">Researchers are under pressure to investigate and discover ways to improve the efficacy and reduce emissions from ICE due to the depletion of energy resources and the growing concern over ...</p><a href="https://www.researchgate.net/publication/377437093_Hydrogen_as_a_Carbon_Neutral_ICE_Fuel_for_Future_India" class="mt-auto bg-white text-blue-700 px-4 py-2 rounded-md font-semibold">Read &rarr;</a></div></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Courses Section -->
+        <section id="courses" class="py-16 fade-in-section">
+            <div class="container mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-slate-900">Relevant Coursework</h2>
+                    <p class="text-slate-600 mt-2">A selection of graduate and undergraduate courses.</p>
+                </div>
+                
+                <!-- Graduate Courses -->
+                <h3 class="text-2xl font-bold text-slate-800 mb-6 text-center md:text-left">Graduate Coursework (UC San Diego)</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-12 text-center">
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Advanced Machine Learning</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Design & Control of Haptic Systems</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Research NanoEngineering</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Introduction to Deep Learning & applications</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Controls</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Robotics</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Biomaterials & Medical Devices</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Introduction to Visual Learning (Robotics)</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Digital Signal Processing</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Design optimization for Additive Manufacturing</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Principles of Medical Imaging</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Data Science Programming</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Recommender Systems & Web Mining</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Data Science for Multiscale Biology</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Energy Systems</p></div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm"><p class="font-medium">Project Management</p></div>
+                </div>
+
+                <!-- Undergraduate Courses -->
+                <h3 class="text-2xl font-bold text-slate-800 mb-6 text-center md:text-left">Undergraduate Coursework</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-center">
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Advanced Calculus</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Robot Mechanics & Control</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Object Oriented Programming</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Engineering Design & innovation</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Software Development</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Mechantronics and Robotics</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Machine Design</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Fluid Mechanics</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Thermodynamics</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Strength of Materials</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Hybrid Vehicles</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Hydraulic Machines & Fluid Power</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Dynamics of Machines</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Data Science</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Applied Electronics</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Mechanical System Design</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Material & Processes Engineering</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Applied Thermal Engineering</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Heat Transfer</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Machine Design</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Strength of Materials</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Kinematics of Machinery</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Manufacturing Processes</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">CAD/CAM</p></div>
+                    <div class="bg-slate-100 p-4 rounded-lg"><p class="font-medium">Mechanical Workshop</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Beyond Engineering Section -->
+        <section id="beyond-engineering" class="py-16 bg-slate-100 -mx-6 px-6 rounded-lg fade-in-section">
+            <div class="container mx-auto text-center max-w-5xl">
+                <h2 class="text-4xl font-bold text-slate-900">Beyond Engineering</h2>
+                <p class="text-slate-600 mt-2 mb-10">When I'm not designing systems or analyzing data, I enjoy applying my skills to other creative pursuits.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-lg shadow-md text-left"><h4 class="font-bold text-lg mb-2">3D Printing & Prototyping</h4><p class="text-sm text-slate-600">I run a small 3D printing setup at home to design and print functional parts, from custom electronics enclosures to mechanical gadgets.</p></div>
+                    <div class="bg-white p-6 rounded-lg shadow-md text-left"><h4 class="font-bold text-lg mb-2">Exploring Historical Places</h4><p class="text-sm text-slate-600">Exploring natural landscapes and capturing them through photography, is one of the hobbies trying to do currently.</p></div>
+                    <div class="bg-white p-6 rounded-lg shadow-md text-left"><h4 class="font-bold text-lg mb-2">Reading</h4><p class="text-sm text-slate-600">I'm an avid reader of classic and modern science fiction.</p></div>
+                    <div class="bg-white p-6 rounded-lg shadow-md text-left"><h4 class="font-bold text-lg mb-2">Hiking & Backpacking</h4><p class="text-sm text-slate-600">Getting outdoors to hike and explore new trails helps me disconnect and recharge my problem-solving mindset.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-16 fade-in-section">
+            <div class="text-center max-w-2xl mx-auto"><h2 class="text-4xl font-bold text-slate-900">Get In Touch</h2><p class="text-slate-600 mt-2 mb-8">I'm always open to discussing new opportunities in engineering and data science. Please feel free to reach out.</p></div>
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 bg-white p-8 rounded-lg shadow-lg">
+                <div class="space-y-4 text-slate-700">
+                    <div><h3 class="text-lg font-semibold text-slate-900">Contact Information</h3><p>Let's connect and build something great together.</p></div>
+                    <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg><a href="mailto:asjadhav@ucsd.edu" class="hover:text-blue-600">asjadhav@ucsd.edu</a></div>
+                    <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" /></svg><span>925.819.7941</span></div>
+                    <div class="flex items-center space-x-3"><svg class="w-5 h-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" /></svg><span>San Diego, CA, USA</span></div>
+                </div>
+                <form id="contact-form" class="space-y-4">
+                    <div><label for="name" class="block text-sm font-medium text-slate-700">Name</label><input type="text" id="name" name="name" required class="mt-1 block w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label for="email" class="block text-sm font-medium text-slate-700">Email</label><input type="email" id="email" name="email" required class="mt-1 block w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label for="company" class="block text-sm font-medium text-slate-700">Company (Optional)</label><input type="text" id="company" name="company" class="mt-1 block w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"></div>
+                    <div><label for="message" class="block text-sm font-medium text-slate-700">Message</label><textarea id="message" name="message" rows="4" required class="mt-1 block w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"></textarea></div>
+                    <div class="flex flex-col sm:flex-row gap-2"><button type="submit" class="w-full sm:w-1/2 bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 transition-colors duration-300 font-medium">Send Message</button><button type="button" id="draft-message-btn" class="w-full sm:w-1/2 bg-slate-200 text-slate-700 px-6 py-3 rounded-md hover:bg-slate-300 transition-colors duration-300 font-medium inline-flex items-center justify-center gap-2">✨ Help Me Draft a Message</button></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200"><div class="container mx-auto px-6 py-6 text-center text-slate-500"><p>&copy; 2025 Ajinkya Jadhav. All Rights Reserved.</p></div></footer>
+    
+    <!-- Chatbot -->
+    <button id="chatbot-bubble" class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center shadow-lg hover:bg-blue-700 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.839 8.839 0 01-4.082-.978L4 17.635V13.77A7.002 7.002 0 012 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM4.75 9.25a.75.75 0 01.75-.75h8.5a.75.75 0 010 1.5h-8.5a.75.75 0 01-.75-.75zm.75 2.25a.75.75 0 000 1.5h4.5a.75.75 0 000-1.5h-4.5z" clip-rule="evenodd" />
+        </svg>
+    </button>
+
+    <div id="chatbot-window" class="hidden bg-white rounded-lg shadow-2xl flex flex-col">
+        <div class="bg-blue-600 text-white p-4 rounded-t-lg flex justify-between items-center">
+            <h3 class="font-bold text-lg">Ask me anything!</h3>
+            <button id="close-chatbot" class="text-white">&times;</button>
+        </div>
+        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4">
+             <!-- Messages will appear here -->
+             <div class="flex">
+                <div class="bg-slate-200 text-slate-800 rounded-lg p-3 max-w-xs">
+                    <p>Hi there! Ask me a question about Ajinkya's skills or experience.</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 border-t border-slate-200">
+            <form id="chatbot-form" class="flex gap-2">
+                <input type="text" id="chatbot-input" placeholder="Type your question..." class="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.428A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Gemini API Configuration ---
+        const API_KEY = ""; // Keep this empty, it will be handled by the environment.
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
+        
+        // --- Helper Functions ---
+        async function callGeminiAPI(prompt, systemInstruction = "") {
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+            if(systemInstruction){ payload.systemInstruction = { parts: [{ text: systemInstruction }] }; }
+            try {
+                const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) { throw new Error(`API request failed with status ${response.status}`); }
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                if (candidate && candidate.content?.parts?.[0]?.text) { return candidate.content.parts[0].text; }
+                return "Sorry, I couldn't generate a response. Please try again.";
+            } catch (error) {
+                console.error("Gemini API call failed:", error);
+                return "An error occurred while contacting the AI. Please check the console for details.";
+            }
+        }
+
+        function setButtonLoading(button, isLoading, originalText) {
+            if (isLoading) {
+                button.disabled = true;
+                button.innerHTML = `<div class="loader"></div><span>Generating...</span>`;
+            } else {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- AI Features ---
+            const draftButton = document.getElementById('draft-message-btn');
+            const chatbotBubble = document.getElementById('chatbot-bubble');
+            
+            // Gracefully disable AI features if API key is not available
+            if (!API_KEY) {
+                console.warn("Gemini API Key is not configured. AI features will be disabled.");
+                if(draftButton) {
+                    draftButton.disabled = true;
+                    draftButton.innerHTML = "✨ AI Feature Disabled";
+                    draftButton.classList.add('cursor-not-allowed', 'opacity-50');
+                }
+                if(chatbotBubble){
+                    chatbotBubble.classList.add('hidden');
+                }
+                // Don't return here, so other JS can run
+            } else {
+                 // Contact Form Draft Assistant
+                const nameInput = document.getElementById('name');
+                const companyInput = document.getElementById('company');
+                const messageTextarea = document.getElementById('message');
+                const originalDraftButtonText = draftButton.innerHTML;
+                
+                draftButton.addEventListener('click', async () => {
+                    setButtonLoading(draftButton, true, originalDraftButtonText);
+                    const recruiterName = nameInput.value || "[Recruiter Name]";
+                    const companyName = companyInput.value || "[Their Company]";
+                    const systemInstruction = "You are a helpful assistant for recruiters viewing a portfolio.";
+                    const prompt = `My name is ${recruiterName} from ${companyName}. I am viewing Ajinkya Jadhav's portfolio and I am impressed. Based on his skills in mechanical engineering and machine learning, draft a short, professional, and friendly outreach message to him to be placed in a contact form. The message should express interest in his background and suggest a brief chat.`;
+                    const result = await callGeminiAPI(prompt, systemInstruction);
+                    messageTextarea.value = result;
+                    setButtonLoading(draftButton, false, originalDraftButtonText);
+                });
+
+                // Chatbot Logic
+                const chatbotWindow = document.getElementById('chatbot-window');
+                const closeChatbotBtn = document.getElementById('close-chatbot');
+                const chatMessages = document.getElementById('chat-messages');
+                const chatbotForm = document.getElementById('chatbot-form');
+                const chatbotInput = document.getElementById('chatbot-input');
+                
+                const chatbotContext = `
+                    You are a helpful chatbot on Ajinkya Jadhav's personal portfolio website. Your goal is to answer questions about Ajinkya's skills, experience, and projects based ONLY on the information provided below. Keep your answers concise and professional. Do not invent information. If the answer is not in the context, say that you don't have that information.
+
+                    CONTEXT:
+                    - Name: Ajinkya Jadhav
+                    - Summary: Mechanical Engineer with a strong background in Machine Learning and data analytics. Experienced in designing and analyzing complex systems—from HV battery enclosures to scalable data pipelines—across the automotive, energy, and healthcare sectors.
+                    - Work Experience:
+                        - NIDEC Corporation (Intern): Designed water-cooled enclosures, performed FEA, and reduced mass by 12%.
+                        - Sterling Generators (Product Owner): Led EV-charger enclosure design, reduced tooling rework by 25%, and achieved a $5,000 per-unit cost reduction.
+                        - TATA Autocomp Systems (Graduate Engineer): Worked on OEM thermal subsystems and improved pressure-drop by ~30%.
+                    - Core Skills: 
+                        - Programming: Python (Pandas, NumPy), SQL, MATLAB, R.
+                        - Engineering Software: SolidWorks, CREO, CATIA, ANSYS (FEA).
+                        - Machine Learning: Time-Series Analysis, Experimental Design, Reliability Statistics.
+                    - Education: MS in Mechanical Engineering from UC San Diego; B.Tech in Mechanical Engineering from Vishwakarma Institute of Technology, Pune.
+                `;
+
+                chatbotBubble.addEventListener('click', () => chatbotWindow.classList.remove('hidden'));
+                closeChatbotBtn.addEventListener('click', () => chatbotWindow.classList.add('hidden'));
+
+                chatbotForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const userMessage = chatbotInput.value.trim();
+                    if (!userMessage) return;
+
+                    appendMessage(userMessage, 'user');
+                    chatbotInput.value = '';
+                    
+                    appendMessage('...', 'bot', true); // loading indicator
+
+                    const botResponse = await callGeminiAPI(userMessage, chatbotContext);
+
+                    const loadingIndicator = chatMessages.querySelector('.loading');
+                    if(loadingIndicator) loadingIndicator.remove();
+                    
+                    appendMessage(botResponse, 'bot');
+                });
+                
+                function appendMessage(text, sender, isLoading = false) {
+                    const messageWrapper = document.createElement('div');
+                    const messageBubble = document.createElement('div');
+                    
+                    messageWrapper.classList.add('flex');
+                    messageBubble.classList.add('rounded-lg', 'p-3', 'max-w-xs');
+
+                    if (sender === 'user') {
+                        messageWrapper.classList.add('justify-end');
+                        messageBubble.classList.add('bg-blue-600', 'text-white');
+                    } else {
+                        messageWrapper.classList.add('justify-start');
+                        messageBubble.classList.add('bg-slate-200', 'text-slate-800');
+                        if (isLoading) {
+                            messageBubble.innerHTML = '<div class="flex items-center space-x-2"><div class="w-2 h-2 bg-slate-500 rounded-full animate-pulse"></div><div class="w-2 h-2 bg-slate-500 rounded-full animate-pulse" style="animation-delay: 0.2s;"></div><div class="w-2 h-2 bg-slate-500 rounded-full animate-pulse" style="animation-delay: 0.4s;"></div></div>';
+                            messageWrapper.classList.add('loading');
+                        }
+                    }
+                    
+                    if(!isLoading) {
+                        messageBubble.textContent = text;
+                    }
+                    
+                    messageWrapper.appendChild(messageBubble);
+                    chatMessages.appendChild(messageWrapper);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+
+
+            // --- Flip Card Logic for Mobile and Desktop ---
+            const flipCards = document.querySelectorAll('.flip-card');
+            const isTouchDevice = () => 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+            flipCards.forEach(card => {
+                const innerCard = card.querySelector('.flip-card-inner');
+                if (!innerCard) return;
+
+                if (isTouchDevice()) {
+                    // For touch devices, flip on a single tap.
+                    card.addEventListener('click', () => {
+                        innerCard.classList.toggle('is-flipped');
+                    });
+                } else {
+                    // For non-touch devices (desktops), flip on hover.
+                    card.addEventListener('mouseenter', () => {
+                        innerCard.classList.add('is-flipped');
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        innerCard.classList.remove('is-flipped');
+                    });
+                }
+            });
+
+        });
+
+        // --- Standard Page Interactivity ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', () => { mobileMenu.classList.toggle('hidden'); });
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                   const headerOffset = 80;
+                   const elementPosition = targetElement.getBoundingClientRect().top;
+                   const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                 
+                   window.scrollTo({
+                        top: offsetPosition,
+                        behavior: "smooth"
+                   });
+                }
+                
+                if(mobileMenu.classList.contains('hidden') === false){
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+
+        const contactForm = document.getElementById('contact-form');
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your message! This is a demo form.');
+            contactForm.reset();
+        });
+        const sections = document.querySelectorAll('.fade-in-section');
+        const observer = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) { return; }
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            });
+        }, { root: null, rootMargin: '0px', threshold: 0.1 });
+        sections.forEach(section => { observer.observe(section); });
+    </script>
+</body>
+</html>
+
